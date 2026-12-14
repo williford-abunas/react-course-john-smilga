@@ -4,8 +4,8 @@ import { formatPrice } from "../utils/index.js";
 const maxPrice = 100000;
 const step = 1000;
 
-const FormRange = ({ label, name, size = "" }) => {
-  const [selectedPrice, setSelectedPrice] = useState(maxPrice);
+const FormRange = ({ label, name, price, size = "" }) => {
+  const [selectedPrice, setSelectedPrice] = useState(Number(price ?? maxPrice));
   const displayPrice = formatPrice(selectedPrice);
 
   return (

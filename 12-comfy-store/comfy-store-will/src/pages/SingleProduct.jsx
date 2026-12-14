@@ -1,5 +1,8 @@
 import { useState } from "react";
+import { useDispatch } from "react-redux";
 import { Link, useLoaderData } from "react-router";
+import AmountOptions from "../components/AmountOptions.jsx";
+import { addItem } from "../features/cart/cartSlice.js";
 import { customFetch, formatPrice } from "../utils/index.js";
 
 export const singleProductLoader = async ({ params }) => {
@@ -7,16 +10,26 @@ export const singleProductLoader = async ({ params }) => {
   return { product: response.data.data };
 };
 
-const amounts = Array.from({ length: 10 }, (_, index) => index + 1);
-
 const SingleProduct = () => {
+  const dispatch = useDispatch();
   const { product } = useLoaderData();
   const { image, title, company, price, description, colors } = product.attributes;
   const [productColor, setProductColor] = useState(colors[0]);
   const [amount, setAmount] = useState(1);
 
   const handleAddToBag = () => {
-    console.log("Add to bag", { productId: product.id, productColor, amount });
+    const cartProduct = {
+      cartID: `${product.id}${productColor}`,
+      productID: product.id,
+      image,
+      title,
+      price,
+      amount,
+      productColor,
+      company,
+    };
+
+    dispatch(addItem({ product: cartProduct }));
   };
 
   return (
@@ -66,9 +79,7 @@ const SingleProduct = () => {
             value={amount}
             onChange={(event) => setAmount(Number(event.target.value))}
           >
-            {amounts.map((value) => (
-              <option key={value} value={value}>{value}</option>
-            ))}
+            <AmountOptions max={10} />
           </select>
 
           <button
